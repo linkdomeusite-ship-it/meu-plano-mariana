@@ -74,8 +74,8 @@ function audioOn() { try { actx = actx || new (window.AudioContext || window.web
 function beep() {
   if (!prefs().sound) return;
   try { audioOn();
-    [0, .22, .44].forEach(o => { const os = actx.createOscillator(), g = actx.createGain(); os.frequency.value = 880; os.connect(g); g.connect(actx.destination);
-      const t0 = actx.currentTime + o; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.3, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .18); os.start(t0); os.stop(t0 + .2); });
+    [[0, 1760], [.3, 1760], [.6, 1760], [1, 2093], [1.3, 2093], [1.6, 2093]].forEach(([o, f]) => { const os = actx.createOscillator(), g = actx.createGain(); os.type = 'square'; os.frequency.value = f; os.connect(g); g.connect(actx.destination);
+      const t0 = actx.currentTime + o; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.6, t0 + .01); g.gain.setValueAtTime(.6, t0 + .2); g.gain.exponentialRampToValueAtTime(.0001, t0 + .24); os.start(t0); os.stop(t0 + .25); });
   } catch (e) {}
 }
 
@@ -414,12 +414,12 @@ const rest = {
    continua tocando com o app minimizado ou a tela bloqueada. Sem servidor, sem notificação push. */
 const bgA = { el: null, end: 0, url: null };
 function restWav(sec) {
-  const R = 8000, tones = [[880, .18], [0, .1], [880, .18], [0, .1], [1320, .45]], n = Math.round(sec * R), tl = tones.reduce((a, t) => a + Math.round(t[1] * R), 0);
+  const R = 8000, tones = [[1760, .22], [0, .08], [1760, .22], [0, .08], [1760, .22], [0, .16], [2093, .22], [0, .08], [2093, .22], [0, .08], [2093, .4]], n = Math.round(sec * R), tl = tones.reduce((a, t) => a + Math.round(t[1] * R), 0);
   const buf = new Uint8Array(44 + n + tl), dv = new DataView(buf.buffer), w = (o, t) => [...t].forEach((c, i) => buf[o + i] = c.charCodeAt(0));
   w(0, 'RIFF'); dv.setUint32(4, 36 + n + tl, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
   dv.setUint32(24, R, true); dv.setUint32(28, R, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n + tl, true);
   buf.fill(128, 44, 44 + n); let p = 44 + n;
-  tones.forEach(([f, d]) => { const m = Math.round(d * R); for (let i = 0; i < m; i++) buf[p++] = f ? 128 + Math.round(100 * Math.sin(2 * Math.PI * f * i / R) * Math.min(1, i / 80, (m - i) / 80)) : 128; });
+  tones.forEach(([f, d]) => { const m = Math.round(d * R); for (let i = 0; i < m; i++) buf[p++] = f ? 128 + Math.round(127 * Math.max(-1, Math.min(1, 2.5 * Math.sin(2 * Math.PI * f * i / R))) * Math.min(1, i / 40, (m - i) / 40)) : 128; });
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
 function bgSync() {
