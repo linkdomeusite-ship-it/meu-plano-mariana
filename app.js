@@ -164,7 +164,7 @@ function openProfile() {
       <div class="row"><span class="grow mute">Peso atual</span><b>${lastW ? nf(lastW.v) + ' kg' : '—'}</b></div></div>
     <h2>Preferências</h2><div class="card list">
       <label class="row"><span class="grow">Som no fim do descanso</span><input type="checkbox" class="sw-t" id="pfSound"${pr.sound ? ' checked' : ''}></label>
-      <label class="row"><span class="grow">Som do fim do descanso com o app fechado ou a tela bloqueada<small class="mute" style="display:block;font-weight:500">Toca como um áudio; aparece no controle de música do celular</small></span><input type="checkbox" class="sw-t" id="pfBg"${pr.bgSound ? ' checked' : ''}></label>
+      <label class="row"><span class="grow">Bipe do descanso com o app fechado ou a tela bloqueada<small class="mute" style="display:block;font-weight:500">Ligado: o bipe toca fora do app, mas pausa a música de outros apps durante o descanso. Desligado: sua música não para, e o bipe toca só com o app aberto.</small></span><input type="checkbox" class="sw-t" id="pfBg"${pr.bgSound ? ' checked' : ''}></label>
       <label class="row"><span class="grow">Descanso automático após cada série</span><input type="checkbox" class="sw-t" id="pfAuto"${pr.autoRest ? ' checked' : ''}></label>
       <div class="row"><span class="grow">Tema</span><select class="fi" id="pfTheme">${[['light', 'Claro'], ['dark', 'Escuro'], ['auto', 'Automático (igual ao celular)']].map(t => `<option value="${t[0]}"${pr.theme === t[0] ? ' selected' : ''}>${t[1]}</option>`).join('')}</select></div></div>
     <h2>Lembretes</h2><div class="card list">
@@ -423,6 +423,7 @@ function restWav(sec) {
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
 function bgSync() {
+  try { if (navigator.audioSession) navigator.audioSession.type = prefs().bgSound ? 'playback' : 'ambient'; } catch (e) {}
   const s = rest.st, on = s && !s.paused && prefs().sound && prefs().bgSound;
   if (!on) { if (bgA.el) bgA.el.pause(); bgA.end = 0; return; }
   if (Math.abs(bgA.end - s.end) < 400) return;
