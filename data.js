@@ -13,7 +13,7 @@ window.APP_DATA={
  "themeDefault": "light",
  "avoid": [],
  "maxLevel": 1,
- "version": "4.2",
+ "version": "4.3",
  "subtitle": "Segunda a sexta · fim de semana livre",
  "dietGoal": "Objetivo: secar",
  "water": {
